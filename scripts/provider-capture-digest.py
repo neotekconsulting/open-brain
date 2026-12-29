@@ -18,7 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Callable, List, Optional, Tuple
 
 
 # ---------------------------------------------------------------------------
@@ -244,7 +244,7 @@ def capture_to_brain(text: str, *, provider: str, title: str) -> None:
 # ---------------------------------------------------------------------------
 
 def main() -> int:
-    providers = [
+    providers: List[Tuple[str, Optional[str], Callable[[str], List[Conversation]]]] = [
         ("ChatGPT", CHATGPT_EXPORT_DIR, load_chatgpt_exports),
         ("Claude", CLAUDE_PROJECTS_DIR, load_claude_projects),
         ("Gemini", GEMINI_EXPORT_DIR, load_gemini_exports),

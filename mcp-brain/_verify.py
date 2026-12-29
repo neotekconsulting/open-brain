@@ -17,5 +17,5 @@ assert 'async with httpx.AsyncClient(' in code, 'httpx client missing'
 assert 'transport="stdio"' in code and 'transport="http"' in code, 'transports missing'
 assert 'write_claude_desktop_config' in code, 'claude writer missing'
 assert 'write_cursor_mcp_config' in code, 'cursor writer missing'
-assert 'fastmcp==3.4.2' in Path(r'C:/Users/jeffj/open-brain/mcp-brain/requirements.txt').read_text(), 'requirements mismatch'
+assert 'fastmcp==4.2.12' in Path(r'C:/Users/jeffj/open-brain/mcp-brain/requirements.txt').read_text(), 'requirements mismatch'
 print('CHECKS_PASS')

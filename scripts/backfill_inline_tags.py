@@ -30,7 +30,7 @@ DATABASE_URL = os.environ.get(
 )
 
 
-async def _build_inline_tags(metadata: dict) -> str:
+def _build_inline_tags(metadata: dict) -> str:
     tags = []
     if metadata.get("type"):
         tags.append(f"#type:{metadata['type']}")

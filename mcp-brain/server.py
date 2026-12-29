@@ -32,12 +32,12 @@ from fastmcp import FastMCP
 # Config (env var sourcing supports defaults from docker-compose defaults)
 # ---------------------------------------------------------------------------
 
-def _env(name: str, default: Optional[str] = None) -> Optional[str]:
+def _env(name: str, default: str) -> str:
     return os.environ.get(name, default)
 
 
 DATABASE_URL: str = _env("DATABASE_URL", "postgres://openbrain:changeme@postgres:5432/openbrain")
-OLLAMA_URL: str = (url := _env("OLLAMA_URL", "http://localhost:11434")).rstrip("/")
+OLLAMA_URL: str = _env("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 MCP_PORT: int = int(_env("MCP_PORT", "8000"))
 
 # Parse PG host for a lightweight "connected?" check
