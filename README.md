@@ -68,20 +68,36 @@ Docker Compose.
 
 ## Environment
 
-Copy `.env` from the repo root or create one with at least:
+Create your local `.env` from the template and set a real password:
 
 ```bash
-POSTGRES_USER=openbrain
-POSTGRES_PASSWORD=changeme
-POSTGRES_DB=openbrain
-POSTGRES_PORT=5432
-OLLAMA_PORT=11434
-MCP_PORT=8000
-INGESTION_PORT=8080
+cp .env.example .env
+# then edit .env and set POSTGRES_PASSWORD, e.g. to the output of:
+openssl rand -hex 24
 ```
 
-The Compose file defines safe defaults for every required variable, so an empty
-`.env` is valid for local experiments.
+`.env` is gitignored and must never be committed. `.env.example` documents
+every variable.
+
+The Compose file has a fallback for every variable, and `.env` is optional, so
+the stack still starts without one. The fallback password is the well-known
+`changeme`, and Postgres publishes its port on all interfaces, so set your own
+password before the **first** `docker compose up`.
+
+### Rotating the Postgres password
+
+`POSTGRES_PASSWORD` is only read when Postgres initializes an empty `pgdata`
+volume. Editing `.env` afterwards does **not** change the password of an
+existing database. To rotate it:
+
+```bash
+NEWPW=$(openssl rand -hex 24)
+printf "ALTER ROLE openbrain WITH PASSWORD '%s';\n" "$NEWPW" \
+  | docker compose exec -T postgres psql -U openbrain -d openbrain
+sed -i '' "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$NEWPW/" .env   # macOS sed; on Linux use: sed -i
+unset NEWPW
+docker compose up -d   # recreates services with the new DATABASE_URL
+```
 
 ## Quickstart
 
@@ -90,7 +106,8 @@ The Compose file defines safe defaults for every required variable, so an empty
 git clone https://github.com/neotekconsulting/open-brain.git
 cd open-brain
 
-# optional: create/edit .env to override defaults
+# create .env and set POSTGRES_PASSWORD (see "Environment" above)
+cp .env.example .env
 
 # start the stack; the first run pulls the Ollama models (nomic-embed-text and
 # llama3.2) via the one-shot `ollama-init` service, which can take several
